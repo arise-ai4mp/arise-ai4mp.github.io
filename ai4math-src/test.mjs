@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile, access } from "node:fs/promises";
 import { JSDOM } from "jsdom";
-import { base, news, articlePath, origin } from "./site.mjs";
-const root = new URL("../", import.meta.url);
+import { base, news, articlePath, origin } from "./site.jsx";
+const root = new URL("./dist/", import.meta.url);
 const paths = [base, base + "news/", ...news.map(articlePath)];
 async function open(path) {
   return new JSDOM(await readFile(new URL(path.slice(1) + "index.html", root), "utf8")).window.document;
@@ -67,4 +67,11 @@ test("TOML content preserves paragraph boundaries and normalizes source wrapping
     "First line wrapped here.", "Second paragraph."
   ]);
   assert.deepEqual(paragraphs("First\r\ncontinued\r\n \r\nSecond"), ["First continued", "Second"]);
+});
+
+test("the generated landing page links to AI4Math and archived evidence is preserved", async () => {
+  const landing = await open("/");
+  assert.ok(landing.querySelector('a[href="/ai4math/"]'));
+  const evidence = "ai4math/evidence/alien-2026-12-06.md";
+  assert.deepEqual(await readFile(new URL(evidence, root)), await readFile(new URL("../" + evidence, import.meta.url)));
 });

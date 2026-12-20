@@ -40,9 +40,9 @@ jobs:
           mkdir -p _site
           git archive HEAD | tar -xf - -C _site
           rm -rf _site/.github _site/ai4math-src _site/ai4math
-          cp -a ai4math _site/ai4math
+          cp -a ai4math-src/dist/ai4math _site/ai4math
           if [ ! -f _site/index.html ]; then
-            printf '%s\n' '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ARiSE AI4MP</title></head><body><a href="/ai4math/">AI4Math</a></body></html>' > _site/index.html
+            cp ai4math-src/dist/index.html _site/index.html
           fi
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
