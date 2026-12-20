@@ -1,0 +1,12 @@
+title = "Lean build reports on RIKYU released"
+date = "2026-12-09"
+
+body = '''
+Sho Sonoda released build reports on recent mathematical formalization projects in Lean.
+The reports document builds from source on the RIKYU computing system, including build
+times, computational resources, and costs.
+'''
+
+[[links]]
+label = "Build reports"
+url = "https://shosonoda.github.io/lean-build-reports/"

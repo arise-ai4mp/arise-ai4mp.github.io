@@ -1,10 +1,11 @@
 import { h } from "@nodefu/hut";
-import members from "./members.json" with { type: "json" };
-import entries from "./news.json" with { type: "json" };
+import { loadMembers, loadNews } from "./content.mjs";
+
+const members = loadMembers();
 
 export const base = "/ai4math/";
 export const origin = "https://arise-ai4mp.github.io";
-export const news = [...entries].sort((a, b) => b.date.localeCompare(a.date));
+export const news = loadNews();
 export const homeTitle = "AI4Math from ARiSE AI4MP";
 export const homeDescription = "AI4Math explores how machine learning and formal reasoning can advance mathematical discovery.";
 const cls = (className, extra = {}) => ({ className, ...extra });

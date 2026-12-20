@@ -60,3 +60,11 @@ test("every route has absolute, unique OGP PNG and Twitter large card", async ()
     if (get("og:type") === "article") assert.ok(get("article:published_time"));
   }
 });
+
+test("TOML content preserves paragraph boundaries and normalizes source wrapping", async () => {
+  const { paragraphs } = await import("./content.mjs");
+  assert.deepEqual(paragraphs("  First line\nwrapped here.\n\nSecond paragraph.\n"), [
+    "First line wrapped here.", "Second paragraph."
+  ]);
+  assert.deepEqual(paragraphs("First\r\ncontinued\r\n \r\nSecond"), ["First continued", "Second"]);
+});

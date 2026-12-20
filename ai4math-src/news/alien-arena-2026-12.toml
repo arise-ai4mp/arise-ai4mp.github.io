@@ -1,0 +1,21 @@
+title = "Alien ranks first in the Lean Kernel Arena"
+date = "2026-12-09"
+
+body = '''
+Masaya Taniguchi's Alien, an independent Lean 4 kernel checker written in Common Lisp,
+reached first place in the Lean Kernel Arena on December 5, 2026 (UTC). In the official
+December 6 benchmark, Alien ranked first among 37 checkers, passing all tests with
+prescribed outcomes and leading the Mathlib verification benchmark.
+'''
+
+[[links]]
+label = "Source code"
+url = "https://github.com/tani/alien"
+
+[[links]]
+label = "Archived ranking"
+url = "https://github.com/arise-ai4mp/arise-ai4mp.github.io/blob/f4cb2f6e582ed5509d357aa1429a45cd6c440853/ai4math/evidence/alien-2026-12-06.md"
+
+[[links]]
+label = "Live results"
+url = "https://arena.lean-lang.org/checker/alien/"
