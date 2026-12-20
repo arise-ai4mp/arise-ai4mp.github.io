@@ -1,0 +1,66 @@
+name: Build and deploy AI4Math
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai4math-pages-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: ai4math-src/package-lock.json
+      - name: Install OGP font
+        run: sudo apt-get update && sudo apt-get install -y fonts-dejavu-core
+      - name: Install dependencies
+        working-directory: ai4math-src
+        run: npm ci
+      - name: Generate HTML and social images
+        working-directory: ai4math-src
+        run: npm run build
+      - name: Verify site and OGP
+        working-directory: ai4math-src
+        run: npm test
+      - name: Stage public site
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p _site
+          git archive HEAD | tar -xf - -C _site
+          rm -rf _site/.github _site/ai4math-src _site/ai4math
+          cp -a ai4math _site/ai4math
+          if [ ! -f _site/index.html ]; then
+            printf '%s\n' '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ARiSE AI4MP</title></head><body><a href="/ai4math/">AI4Math</a></body></html>' > _site/index.html
+          fi
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -38,3 +38,25 @@ test("every local page, asset and fragment link resolves", async () => {
     }
   }
 });
+
+test("every route has absolute, unique OGP PNG and Twitter large card", async () => {
+  const images = new Set();
+  for (const path of paths) {
+    const doc = await open(path);
+    const get = (key, type = "property") => doc.querySelector('meta[' + type + '="' + key + '"]')?.content;
+    for (const key of ["og:title", "og:description", "og:url", "og:type", "og:site_name", "og:image", "og:image:alt"]) assert.ok(get(key), key);
+    assert.equal(get("og:url"), origin + path);
+    const image = get("og:image");
+    assert.ok(image.startsWith(origin + base + "assets/og/"));
+    assert.ok(!images.has(image)); images.add(image);
+    assert.equal(get("twitter:card", "name"), "summary_large_image");
+    assert.equal(get("twitter:image", "name"), image);
+    const png = await readFile(new URL(new URL(image).pathname.slice(1), root));
+    assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+    assert.equal(png.readUInt32BE(16), 1200);
+    assert.equal(png.readUInt32BE(20), 630);
+    assert.equal(get("og:image:width"), "1200");
+    assert.equal(get("og:image:height"), "630");
+    if (get("og:type") === "article") assert.ok(get("article:published_time"));
+  }
+});
